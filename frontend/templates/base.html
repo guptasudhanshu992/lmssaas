@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="LMS SaaS: Build resumes, generate cover letters, get ATS scores, and prep for interviews with a clean, fast experience.">
+    <title>{{ title or 'LMS SaaS' }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.6.0/css/all.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', path='css/styles.css') }}" rel="stylesheet">
+  </head>
+  <body>
+    <nav class="navbar navbar-expand-lg site-navbar sticky-top" role="navigation" aria-label="Primary">
+      <div class="container">
+        <a class="navbar-brand d-flex align-items-center gap-2" href="/">
+          <img src="{{ url_for('static', path='images/logo.png') }}" alt="Logo" width="28" height="28" class="rounded" loading="lazy">
+          <span class="fw-semibold">LMS SaaS</span>
+        </a>
+        <button class="navbar-toggler nav-toggle border-0" type="button" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+          <i class="fa-solid fa-bars" aria-hidden="true"></i>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+          <ul class="navbar-nav primary-nav me-lg-3">
+            <li class="nav-item">
+              <a class="nav-link {% if request and request.url.path.startswith('/resumes') %}active{% endif %}" href="/resumes" aria-current="{% if request and request.url.path.startswith('/resumes') %}page{% else %}false{% endif %}">Resumes</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link {% if request and request.url.path.startswith('/cover-letters') %}active{% endif %}" href="/cover-letters" aria-current="{% if request and request.url.path.startswith('/cover-letters') %}page{% else %}false{% endif %}">Cover Letters</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link {% if request and request.url.path.startswith('/ats-score') %}active{% endif %}" href="/ats-score" aria-current="{% if request and request.url.path.startswith('/ats-score') %}page{% else %}false{% endif %}">ATS Score</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link {% if request and request.url.path.startswith('/interview-prep') %}active{% endif %}" href="/interview-prep" aria-current="{% if request and request.url.path.startswith('/interview-prep') %}page{% else %}false{% endif %}">Interview Prep</a>
+            </li>
+          </ul>
+          <ul class="navbar-nav ms-auto align-items-lg-center" id="nav-auth">
+            <!-- Filled by auth.js based on login state -->
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <main class="container py-4">
+      {% block content %}{% endblock %}
+    </main>
+
+    <!-- Toast container -->
+    <div class="toast-container" id="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+    <footer class="site-footer mt-auto" role="contentinfo">
+      <div class="container py-5">
+        <div class="row g-4">
+          <div class="col-12 col-md-4">
+            <a class="navbar-brand d-inline-flex align-items-center gap-2 mb-2" href="/">
+              <img src="{{ url_for('static', path='images/logo.png') }}" alt="Logo" width="28" height="28" class="rounded" loading="lazy">
+              <span class="fw-semibold">LMS SaaS</span>
+            </a>
+            <p class="text-secondary small mb-3">Build resumes, generate cover letters, score with ATS, and prep for interviews—all in one place.</p>
+            <div class="d-flex gap-3">
+              <a class="text-secondary footer-icon" href="#" aria-label="Twitter"><i class="fa-brands fa-x-twitter"></i></a>
+              <a class="text-secondary footer-icon" href="#" aria-label="GitHub"><i class="fa-brands fa-github"></i></a>
+              <a class="text-secondary footer-icon" href="#" aria-label="LinkedIn"><i class="fa-brands fa-linkedin"></i></a>
+            </div>
+          </div>
+          <div class="col-6 col-md-2">
+            <h6 class="text-dark fw-semibold mb-3">Product</h6>
+            <ul class="list-unstyled small m-0">
+              <li><a class="footer-link" href="/resumes">Resumes</a></li>
+              <li><a class="footer-link" href="/cover-letters">Cover Letters</a></li>
+              <li><a class="footer-link" href="/ats-score">ATS Score</a></li>
+              <li><a class="footer-link" href="/interview-prep">Interview Prep</a></li>
+            </ul>
+          </div>
+          <div class="col-6 col-md-2">
+            <h6 class="text-dark fw-semibold mb-3">Resources</h6>
+            <ul class="list-unstyled small m-0">
+              <li><a class="footer-link" href="#">Docs</a></li>
+              <li><a class="footer-link" href="#">Guides</a></li>
+              <li><a class="footer-link" href="#">Blog</a></li>
+            </ul>
+          </div>
+          <div class="col-12 col-md-4">
+            <h6 class="text-dark fw-semibold mb-3">Stay up to date</h6>
+            <form class="d-flex gap-2" onsubmit="event.preventDefault();">
+              <input type="email" class="form-control" placeholder="Email address" aria-label="Email for newsletter">
+              <button class="btn btn-dark" type="submit">Subscribe</button>
+            </form>
+          </div>
+        </div>
+        <hr class="mt-5 mb-3">
+        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2">
+          <p class="small text-secondary m-0">&copy; {{ (now() if now else '') }} LMS SaaS. All rights reserved.</p>
+          <div class="d-flex gap-3 small">
+            <a class="footer-link" href="#">Privacy</a>
+            <a class="footer-link" href="#">Terms</a>
+            <a class="footer-link" href="#">Contact</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <script src="{{ url_for('static', path='js/api.js') }}"></script>
+    <script src="{{ url_for('static', path='js/auth.js') }}"></script>
+    <script src="{{ url_for('static', path='js/ui.js') }}"></script>
+    {% block scripts %}{% endblock %}
+  </body>
+</html>

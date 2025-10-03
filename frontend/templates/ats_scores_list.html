@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}ATS Scores{% endblock %}
+{% from 'partials/breadcrumb.html' import breadcrumb %}
+{% from 'partials/page_header.html' import page_header %}
+
+{% block content %}
+{{ breadcrumb([
+  { 'label': 'Home', 'href': '/' },
+  { 'label': 'ATS Scores' }
+]) }}
+
+{{ page_header('ATS Scores', 'View your previous ATS analyses and rescore when needed.') }}
+
+<div class="container">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <a class="btn btn-primary" href="/ats-score/rescore">Rescore a resume</a>
+  </div>
+  <div id="listContainer" class="list-group"></div>
+  <div id="emptyState" class="muted mt-2 d-none">No scores yet.</div>
+  <div id="errorState" class="text-danger mt-2 d-none">Failed to load.</div>
+  <div id="loadingState" class="mt-2">Loading...</div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(async () => {
+  const listContainer = document.getElementById('listContainer');
+
+  function row(item) {
+    const title = item.source === 'existing'
+      ? `Resume #${item.resume_id || ''}`
+      : (item.filename || 'Uploaded file');
+    const when = item.created_at ? new Date(item.created_at).toLocaleString() : '';
+    (async () => {
+      const listContainer = document.getElementById('listContainer');
+      const loadingState = document.getElementById('loadingState');
+      const emptyState = document.getElementById('emptyState');
+      const errorState = document.getElementById('errorState');
+
+      function row(item) {
+        const title = item.source === 'existing'
+          ? `Resume #${item.resume_id || ''}`
+          : (item.filename || 'Uploaded file');
+        const when = item.created_at ? new Date(item.created_at).toLocaleString() : '';
+        return `
+          <div class="list-group-item d-flex justify-content-between align-items-center">
+            <div>
+              <div class="fw-semibold">${title}</div>
+              <div class="small text-secondary">${when}</div>
+            </div>
+            <div class="text-end">
+              <div class="h5 m-0">${item.score ?? '-'}</div>
+            </div>
+          </div>`;
+      }
+
+      async function load() {
+        loadingState.classList.remove('d-none');
+        emptyState.classList.add('d-none');
+        errorState.classList.add('d-none');
+        listContainer.innerHTML = '';
+        try {
+          const res = await API.request('/api/v1/ats/');
+          const items = await res.json();
+          if (!items || !items.length) {
+            emptyState.classList.remove('d-none');
+            return;
+          }
+          listContainer.innerHTML = items.map(row).join('');
+        } catch (e) {
+          console.error(e);
+          errorState.classList.remove('d-none');
+          UI.toast('Failed to load scores', 'error');
+        } finally {
+          loadingState.classList.add('d-none');
+        }
+      }
+
+      await load();
+    })();
+      console.error(err);
+      alert('Failed to delete');
+    }
+  });
+
+  await load();
+})();
+</script>
+{% endblock %}

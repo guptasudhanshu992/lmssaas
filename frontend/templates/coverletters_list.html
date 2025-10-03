@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Cover Letters{% endblock %}
+{% from 'partials/breadcrumb.html' import breadcrumb %}
+{% from 'partials/page_header.html' import page_header %}
+
+{% block content %}
+{{ breadcrumb([
+  { 'label': 'Home', 'href': '/' },
+  { 'label': 'Cover Letters' }
+]) }}
+
+{{ page_header('Your Cover Letters', 'Create, edit, and manage AI‑powered cover letters.') }}
+
+<div class="container">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <a class="btn btn-primary" href="/cover-letters/new">+ New Cover Letter</a>
+  </div>
+  <div id="listContainer" class="list-group"></div>
+  <div id="emptyState" class="muted mt-2 d-none">No cover letters yet.</div>
+  <div id="errorState" class="text-danger mt-2 d-none">Failed to load.</div>
+  <div id="loadingState" class="mt-2">Loading...</div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(async () => {
+  const listContainer = document.getElementById('listContainer');
+  const loadingState = document.getElementById('loadingState');
+  const emptyState = document.getElementById('emptyState');
+  const errorState = document.getElementById('errorState');
+
+  function row(item) {
+    const title = [item.data?.company, item.data?.position].filter(Boolean).join(' — ') || `Cover Letter #${item.id}`;
+    const created = item.created_at ? new Date(item.created_at).toLocaleString() : '';
+    return `
+      <div class="list-group-item d-flex justify-content-between align-items-center">
+        <div>
+          <div class="fw-semibold">${title}</div>
+          <div class="small text-secondary">${created}</div>
+        </div>
+        <div class="d-flex gap-2">
+          <a href="/cover-letters/new?edit=${item.id}" class="btn btn-sm btn-outline-primary">Edit</a>
+          <button class="btn btn-sm btn-outline-danger" data-id="${item.id}">Delete</button>
+        </div>
+      </div>`;
+  }
+
+  async function load() {
+    loadingState.classList.remove('d-none');
+    emptyState.classList.add('d-none');
+    errorState.classList.add('d-none');
+    listContainer.innerHTML = '';
+    try {
+      const res = await API.request('/api/v1/coverletters/');
+      const items = await res.json();
+      if (!items || !items.length) {
+        emptyState.classList.remove('d-none');
+        return;
+      }
+      listContainer.innerHTML = items.map(row).join('');
+    } catch (e) {
+      console.error(e);
+      errorState.classList.remove('d-none');
+      UI.toast('Failed to load cover letters', 'error');
+    } finally {
+      loadingState.classList.add('d-none');
+    }
+  }
+
+  listContainer.addEventListener('click', async (e) => {
+    const btn = e.target.closest('button[data-id]');
+    if (!btn) return;
+    const id = btn.getAttribute('data-id');
+    if (!confirm('Delete this cover letter?')) return;
+    try {
+      await API.request(`/api/v1/coverletters/${id}`, { method: 'DELETE' });
+      UI.toast('Cover letter deleted.', 'success');
+      await load();
+    } catch (err) {
+      console.error(err);
+      UI.toast('Failed to delete', 'error');
+    }
+  });
+
+  await load();
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+{% from 'partials/breadcrumb.html' import breadcrumb %}
+{% from 'partials/page_header.html' import page_header %}
+{% block content %}
+{{ breadcrumb([
+  { 'label': 'Home', 'href': '/' },
+  { 'label': 'Dashboard' }
+]) }}
+
+{{ page_header('Dashboard', 'All your tools in one place.') }}
+
+<div class="row g-3 mt-2 nowrap-lg" id="dashboard-accordion">
+  <!-- Resumes -->
+  <div class="col-12 col-sm-6 col-lg-3">
+    <div class="card mb-3">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="fa-regular fa-file-lines" aria-hidden="true"></i> Resumes</span>
+        <button class="btn btn-ghost" type="button" data-target="#menu-resumes" aria-expanded="false" aria-controls="menu-resumes">
+          Menu <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+        </button>
+      </div>
+      <div class="card-body">
+        <p class="muted mb-2">Build, edit, and manage your professional resumes.</p>
+        <div class="collapse mt-2" id="menu-resumes" data-parent="#dashboard-accordion">
+          <div class="list-group">
+            <a class="list-group-item" href="/resumes/new"><i class="fa-solid fa-circle-plus" aria-hidden="true"></i> Create a new resume</a>
+            <a class="list-group-item" href="/resumes/"><i class="fa-regular fa-pen-to-square" aria-hidden="true"></i> Edit an existing resume</a>
+            <a class="list-group-item" href="/resumes/"><i class="fa-regular fa-folder-open" aria-hidden="true"></i> View all resumes</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cover Letters -->
+  <div class="col-12 col-sm-6 col-lg-3">
+    <div class="card mb-3">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="fa-regular fa-envelope" aria-hidden="true"></i> Cover Letters</span>
+        <button class="btn btn-ghost" type="button" data-target="#menu-coverletters" aria-expanded="false" aria-controls="menu-coverletters">
+          Menu <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+        </button>
+      </div>
+      <div class="card-body">
+        <p class="muted mb-2">Create tailored cover letters for each application.</p>
+        <div class="collapse mt-2" id="menu-coverletters" data-parent="#dashboard-accordion">
+          <div class="list-group">
+            <a class="list-group-item" href="/cover-letters/new"><i class="fa-solid fa-circle-plus" aria-hidden="true"></i> Create a new cover letter</a>
+            <a class="list-group-item" href="/cover-letters"><i class="fa-regular fa-pen-to-square" aria-hidden="true"></i> Edit an existing cover letter</a>
+            <a class="list-group-item" href="/cover-letters"><i class="fa-regular fa-folder-open" aria-hidden="true"></i> View all cover letters</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ATS Score -->
+  <div class="col-12 col-sm-6 col-lg-3">
+    <div class="card mb-3">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="fa-solid fa-chart-line" aria-hidden="true"></i> ATS Score</span>
+        <button class="btn btn-ghost" type="button" data-target="#menu-atsscore" aria-expanded="false" aria-controls="menu-atsscore">
+          Menu <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+        </button>
+      </div>
+      <div class="card-body">
+        <p class="muted mb-2">Analyze your resume for Applicant Tracking System compatibility.</p>
+        <div class="collapse mt-2" id="menu-atsscore" data-parent="#dashboard-accordion">
+          <div class="list-group">
+            <a class="list-group-item" href="/ats-score/rescore"><i class="fa-solid fa-arrow-rotate-right" aria-hidden="true"></i> Rescore a resume</a>
+            <a class="list-group-item" href="/ats-score"><i class="fa-regular fa-folder-open" aria-hidden="true"></i> View all ATS scores</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Interview Prep -->
+  <div class="col-12 col-sm-6 col-lg-3">
+    <div class="card mb-3">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="fa-regular fa-comments" aria-hidden="true"></i> Interview Prep</span>
+        <button class="btn btn-ghost" type="button" data-target="#menu-interviewprep" aria-expanded="false" aria-controls="menu-interviewprep">
+          Menu <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+        </button>
+      </div>
+      <div class="card-body">
+        <p class="muted mb-2">Practice questions and get ready for interviews.</p>
+        <div class="collapse mt-2" id="menu-interviewprep" data-parent="#dashboard-accordion">
+          <div class="list-group">
+            <a class="list-group-item" href="/interview-prep"><i class="fa-solid fa-list-check" aria-hidden="true"></i> Prep for the Interview</a>
+            <a class="list-group-item" href="/interview-prep/schedule"><i class="fa-regular fa-calendar" aria-hidden="true"></i> Schedule an interview</a>
+            <a class="list-group-item" href="/interview-prep/feedback"><i class="fa-regular fa-message" aria-hidden="true"></i> View feedback from previous interviews</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

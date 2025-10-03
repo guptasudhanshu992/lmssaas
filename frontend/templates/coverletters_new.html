@@ -1,0 +1,199 @@
+{% extends "base.html" %}
+{% block title %}New Cover Letter{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <h2 class="mb-2">Create Cover Letter</h2>
+  <p class="text-secondary">Generate an AI-powered cover letter from a selected resume and job description, then edit before submitting.</p>
+
+  <div class="card mb-3">
+    <div class="card-body">
+      <div class="row g-3">
+        <div class="col-md-6 col-12">
+          <label class="form-label">Company</label>
+          <input type="text" id="company" class="form-control" placeholder="e.g., Acme Corp" />
+        </div>
+        <div class="col-md-6 col-12">
+          <label class="form-label">Position</label>
+          <input type="text" id="position" class="form-control" placeholder="e.g., Senior Backend Engineer" />
+        </div>
+        <div class="col-12">
+          <label class="form-label">Select Resume</label>
+          <select id="resumeSelect" class="form-select">
+            <option value="">Loading your resumes...</option>
+          </select>
+          <div class="form-text">Choose a submitted resume to base the cover letter on.</div>
+        </div>
+        <div class="col-12">
+          <label class="form-label">Job Description (optional but recommended)</label>
+          <textarea id="jobDescription" class="form-control" rows="6" placeholder="Paste the job description here"></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="d-flex gap-2 mb-3">
+    <button id="generateBtn" class="btn btn-outline-primary">Create AI-Powered Cover Letter</button>
+    <button id="submitBtn" class="btn btn-success" disabled>Submit Cover Letter</button>
+    <a href="/cover-letters" class="btn btn-outline-secondary">View All Cover Letters</a>
+  </div>
+
+  <div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <span>Cover Letter</span>
+      <small class="text-secondary" id="statusText"></small>
+    </div>
+    <div class="card-body">
+      <textarea id="coverLetterText" class="form-control" rows="16" placeholder="Your generated cover letter will appear here"></textarea>
+    </div>
+  </div>
+</div>
+
+<!-- Submit status modal -->
+<div class="modal" id="submitStatusModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Submit Status</h5>
+        <button type="button" class="btn-close" aria-label="Close" data-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" id="submitStatusBody"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(async () => {
+  const params = new URLSearchParams(window.location.search);
+  const editId = params.get('edit');
+  const generateBtn = document.getElementById('generateBtn');
+  const submitBtn = document.getElementById('submitBtn');
+  const coverLetterText = document.getElementById('coverLetterText');
+  const companyInput = document.getElementById('company');
+  const positionInput = document.getElementById('position');
+  const jdInput = document.getElementById('jobDescription');
+  const resumeSelect = document.getElementById('resumeSelect');
+  const statusText = document.getElementById('statusText');
+  const submitStatusModalEl = document.getElementById('submitStatusModal');
+  const submitStatusBodyEl = document.getElementById('submitStatusBody');
+
+  function setBusy(msg) { statusText.textContent = msg || ''; }
+
+  async function fetchJSON(url, opts = {}) {
+    const res = await API.request(url, opts);
+    const text = await res.text();
+    try { return JSON.parse(text); } catch { return { raw: text, status: res.status }; }
+  }
+
+  // Load resumes into dropdown
+  setBusy('Loading resumes...');
+  try {
+    const list = await fetchJSON('/api/v1/resumes/');
+    const items = Array.isArray(list) ? list : (list.items || []);
+    resumeSelect.innerHTML = '<option value="">Select a resume...</option>' + items.map(r => {
+      const fullName = r.data?.personal_info?.full_name;
+      const title = fullName || `Resume ${r.id}`;
+      const date = r.created_at ? new Date(r.created_at).toLocaleString() : '';
+      return `<option value="${r.id}">${title}${date ? ' • ' + date : ''}</option>`;
+    }).join('');
+  } catch (e) {
+    resumeSelect.innerHTML = '<option value="">Failed to load resumes</option>';
+  } finally { setBusy(''); }
+
+  // If editing an existing cover letter, load it
+  if (editId) {
+    setBusy('Loading cover letter...');
+    try {
+      const cl = await fetchJSON(`/api/v1/coverletters/${editId}`);
+      if (cl && cl.data) {
+        coverLetterText.value = cl.data.letter_text || '';
+        companyInput.value = cl.data.company || '';
+        positionInput.value = cl.data.position || '';
+        jdInput.value = cl.data.job_description || '';
+        if (cl.data.resume_id) resumeSelect.value = cl.data.resume_id;
+        submitBtn.disabled = false;
+      }
+    } catch (e) {
+      console.error(e);
+    } finally { setBusy(''); }
+  }
+
+  generateBtn.addEventListener('click', async () => {
+    const resumeId = resumeSelect.value;
+    if (!resumeId) { alert('Please select a resume'); return; }
+
+    setBusy('Generating with AI...');
+    generateBtn.disabled = true;
+    try {
+      const payload = {
+        resume_id: parseInt(resumeId, 10),
+        company: companyInput.value || '',
+        position: positionInput.value || '',
+        job_description: jdInput.value || '',
+      };
+      const res = await API.request('/api/v1/coverletters/generate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const json = await res.json();
+      if (json && json.letter_text) {
+        coverLetterText.value = json.letter_text;
+        submitBtn.disabled = false;
+      } else {
+        alert('Failed to generate cover letter');
+      }
+    } catch (err) {
+      console.error(err);
+      alert('Error generating cover letter');
+    } finally {
+      setBusy('');
+      generateBtn.disabled = false;
+    }
+  });
+
+  submitBtn.addEventListener('click', async () => {
+    const resumeId = resumeSelect.value;
+    if (!resumeId) { alert('Select a resume first'); return; }
+    if (!coverLetterText.value.trim()) { alert('No cover letter content to submit'); return; }
+
+    const payload = {
+      id: editId ? parseInt(editId, 10) : undefined,
+      data: {
+        company: companyInput.value || '',
+        position: positionInput.value || '',
+        job_description: jdInput.value || '',
+        resume_id: parseInt(resumeId, 10),
+        letter_text: coverLetterText.value
+      }
+    };
+
+    setBusy('Submitting...');
+    submitBtn.disabled = true;
+    try {
+      const res = await API.request('/api/v1/coverletters/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const json = await res.json();
+      const created = json.created_at ? new Date(json.created_at).toLocaleString() : '';
+  submitStatusBodyEl.textContent = `Submitted cover letter #${json.id}${created ? ' • ' + created : ''}`;
+  UI.showModal('submitStatusModal');
+    } catch (err) {
+      console.error(err);
+  submitStatusBodyEl.textContent = 'Error submitting cover letter';
+  UI.showModal('submitStatusModal');
+    } finally {
+      setBusy('');
+      submitBtn.disabled = false;
+    }
+  });
+})();
+</script>
+{% endblock %}

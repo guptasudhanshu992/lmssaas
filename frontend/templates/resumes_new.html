@@ -1,0 +1,461 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container">
+  <div class="mb-4">
+    <h1 class="h2 fw-semibold">Create a New Resume</h1>
+    <p class="text-secondary">Import an existing resume or build from scratch. Optionally target a specific job description for best results.</p>
+  </div>
+
+  <div class="d-flex flex-wrap gap-2 mb-4">
+    <label for="import-file" class="btn btn-ghost">
+      <i class="fa-solid fa-file-import me-1"></i> Import (PDF/DOCX)
+    </label>
+    <input id="import-file" type="file" accept=".pdf,.doc,.docx" class="d-none">
+    <button class="btn btn-secondary" id="save-draft"><i class="fa-regular fa-floppy-disk me-1"></i> Save Draft</button>
+    <button class="btn btn-outline-primary" id="ai-targeted"><i class="fa-solid fa-bullseye me-1"></i> AI‑Targeted Resume</button>
+    <button class="btn btn-primary" id="submit"><i class="fa-solid fa-paper-plane me-1"></i> Submit</button>
+  </div>
+
+  <!-- Form Sections -->
+  <div id="resumeForm">
+    <!-- Job Description -->
+    <div class="card mb-3">
+      <div class="card-header d-flex align-center justify-between">
+        <div class="d-flex align-center gap-2">
+          <i class="fa-solid fa-briefcase"></i>
+          <h3 class="h5 m-0">Job Description</h3>
+        </div>
+        <button class="btn btn-ghost btn-sm" type="button" aria-expanded="false" data-target="#collapseJD" aria-controls="collapseJD">Toggle</button>
+      </div>
+      <div id="collapseJD" class="collapse">
+        <div class="card-body">
+          <label class="form-label">Paste the job description you want to target</label>
+          <textarea class="form-control" id="job-desc" rows="6" placeholder="Paste JD here..."></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- Personal Information -->
+    <div class="card mb-3">
+      <div class="card-header d-flex align-center justify-between">
+        <div class="d-flex align-center gap-2">
+          <i class="fa-regular fa-user"></i>
+          <h3 class="h5 m-0">Personal Information</h3>
+        </div>
+        <button class="btn btn-ghost btn-sm" type="button" aria-expanded="true" data-target="#collapsePersonal" aria-controls="collapsePersonal">Toggle</button>
+      </div>
+      <div id="collapsePersonal" class="collapse show">
+        <div class="card-body">
+          <div class="row g-3">
+            <div class="col-md-4 col-12"><label class="form-label">Full Name</label><input class="form-control" id="pi-fullname"></div>
+            <div class="col-md-4 col-12"><label class="form-label">Email</label><input class="form-control" id="pi-email" type="email"></div>
+            <div class="col-md-4 col-12"><label class="form-label">Phone</label><input class="form-control" id="pi-phone"></div>
+            <div class="col-md-4 col-12"><label class="form-label">City</label><input class="form-control" id="pi-city"></div>
+            <div class="col-md-4 col-12"><label class="form-label">Country</label><input class="form-control" id="pi-country"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Education -->
+    <div class="card mb-3">
+      <div class="card-header d-flex align-center justify-between">
+        <div class="d-flex align-center gap-2">
+          <i class="fa-solid fa-graduation-cap"></i>
+          <h3 class="h5 m-0">Education</h3>
+        </div>
+        <button class="btn btn-ghost btn-sm" type="button" aria-expanded="false" data-target="#collapseEducation" aria-controls="collapseEducation">Toggle</button>
+      </div>
+      <div id="collapseEducation" class="collapse">
+        <div class="card-body">
+          <div id="edu-list"></div>
+          <button class="btn btn-sm btn-outline-primary mt-2" id="add-edu">+ Add Education</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Work Experience -->
+    <div class="card mb-3">
+      <div class="card-header d-flex align-center justify-between">
+        <div class="d-flex align-center gap-2">
+          <i class="fa-solid fa-briefcase"></i>
+          <h3 class="h5 m-0">Work Experience</h3>
+        </div>
+        <button class="btn btn-ghost btn-sm" type="button" aria-expanded="false" data-target="#collapseExperience" aria-controls="collapseExperience">Toggle</button>
+      </div>
+      <div id="collapseExperience" class="collapse">
+        <div class="card-body">
+          <div id="exp-list"></div>
+          <button class="btn btn-sm btn-outline-primary mt-2" id="add-exp">+ Add Experience</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Skills -->
+    <div class="card mb-3">
+      <div class="card-header d-flex align-center justify-between">
+        <div class="d-flex align-center gap-2">
+          <i class="fa-solid fa-screwdriver-wrench"></i>
+          <h3 class="h5 m-0">Skills</h3>
+        </div>
+        <button class="btn btn-ghost btn-sm" type="button" aria-expanded="false" data-target="#collapseSkills" aria-controls="collapseSkills">Toggle</button>
+      </div>
+      <div id="collapseSkills" class="collapse">
+        <div class="card-body">
+          <label class="form-label">Technical Skills</label>
+          <div id="skills-tech" class="mb-2"></div>
+          <button class="btn btn-sm btn-outline-primary" data-skill-type="tech" id="add-skill-tech">+ Add Skill</button>
+          <hr>
+          <label class="form-label">Non-Technical Skills</label>
+          <div id="skills-nontech" class="mb-2"></div>
+          <button class="btn btn-sm btn-outline-primary" data-skill-type="nontech" id="add-skill-nontech">+ Add Skill</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Custom Sections -->
+    <div class="card mb-3">
+      <div class="card-header d-flex align-center justify-between">
+        <div class="d-flex align-center gap-2">
+          <i class="fa-regular fa-folder-open"></i>
+          <h3 class="h5 m-0">Custom Sections</h3>
+        </div>
+        <button class="btn btn-ghost btn-sm" type="button" aria-expanded="false" data-target="#collapseCustom" aria-controls="collapseCustom">Toggle</button>
+      </div>
+      <div id="collapseCustom" class="collapse">
+        <div class="card-body">
+          <div id="custom-list"></div>
+          <button class="btn btn-sm btn-outline-primary" id="add-custom">+ Add Custom Section</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Submit status modal -->
+  <div class="modal" id="submitStatusModal" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Submit Status</h5>
+          <button type="button" class="btn-close" aria-label="Close" data-dismiss="modal"></button>
+        </div>
+        <div class="modal-body" id="submitStatusBody">Submitting...</div>
+        <div class="modal-footer">
+          <a href="/resumes/" class="btn btn-outline-primary d-none" id="viewResumesBtn">View Resumes</a>
+          <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(async function(){
+  // Helper to fill the form from ResumeData
+  function fillFromData(d){
+    if(!d) return;
+    // Personal info
+    if(d.personal_info){
+      document.getElementById('pi-fullname').value = d.personal_info.full_name || '';
+      document.getElementById('pi-email').value = d.personal_info.email || '';
+      document.getElementById('pi-phone').value = d.personal_info.phone || '';
+      document.getElementById('pi-city').value = d.personal_info.city || '';
+      document.getElementById('pi-country').value = d.personal_info.country || '';
+    }
+    // Clear lists
+    document.getElementById('edu-list').innerHTML='';
+    document.getElementById('exp-list').innerHTML='';
+    document.getElementById('skills-tech').innerHTML='';
+    document.getElementById('skills-nontech').innerHTML='';
+    // Education
+    (d.education || []).forEach(ed => {
+      document.getElementById('add-edu').click();
+      const cards = document.querySelectorAll('#edu-list .card');
+      const card = cards[cards.length-1];
+      const inputs=card.querySelectorAll('input');
+      inputs[0].value = ed.level || '';
+      inputs[1].value = ed.institution || '';
+      inputs[2].value = ed.specialization || '';
+      inputs[3].value = ed.score || '';
+      inputs[4].value = ed.start_date || '';
+      inputs[5].value = ed.end_date || '';
+      inputs[6].checked = !!ed.current;
+    });
+    // Experience
+    (d.experience || []).forEach(ex => {
+      document.getElementById('add-exp').click();
+      const cards = document.querySelectorAll('#exp-list .card');
+      const card = cards[cards.length-1];
+      const inputs=card.querySelectorAll('input');
+      const textareas=card.querySelectorAll('textarea');
+      inputs[0].value = ex.company || '';
+      inputs[1].value = ex.title || '';
+      inputs[2].value = ex.start_date || '';
+      inputs[3].value = ex.end_date || '';
+      inputs[4].checked = !!ex.current;
+      if(textareas[0]) textareas[0].value = ex.responsibilities || '';
+      if(textareas[1]) textareas[1].value = ex.achievements || '';
+    });
+    // Skills
+    (d.skills?.technical || []).forEach(s => {
+      const container=document.getElementById('skills-tech');
+      const row=document.createElement('div'); row.className='input-group mb-2';
+      row.innerHTML=`<input class="form-control" value="${s}"><button class="btn btn-outline-danger" type="button">Remove</button>`;
+      row.querySelector('button').addEventListener('click',()=> row.remove());
+      container.appendChild(row);
+    });
+    (d.skills?.non_technical || []).forEach(s => {
+      const container=document.getElementById('skills-nontech');
+      const row=document.createElement('div'); row.className='input-group mb-2';
+      row.innerHTML=`<input class="form-control" value="${s}"><button class="btn btn-outline-danger" type="button">Remove</button>`;
+      row.querySelector('button').addEventListener('click',()=> row.remove());
+      container.appendChild(row);
+    });
+    // Custom sections
+    document.getElementById('custom-list').innerHTML='';
+    (d.custom_sections || []).forEach(cs => {
+      const card=document.createElement('div'); card.className='card mb-2';
+      const body=document.createElement('div'); body.className='card-body';
+      const nameRow = document.createElement('div'); nameRow.className='row g-2 align-items-center mb-2';
+      nameRow.innerHTML = `<div class="col-md-3"><label class="form-label">Section Name</label></div><div class="col-md-9"><input class="form-control" value="${cs.name || ''}"></div>`;
+      const items=document.createElement('div'); items.className='mt-2';
+      (cs.items || []).forEach(it => {
+        const row=document.createElement('div'); row.className='input-group mb-2';
+        row.innerHTML=`<input class="form-control" value="${it}"><button class="btn btn-outline-danger" type="button">Remove</button>`;
+        row.querySelector('button').addEventListener('click',()=> row.remove());
+        items.appendChild(row);
+      });
+      body.appendChild(nameRow);
+      body.appendChild(items);
+      const btn=document.createElement('button'); btn.className='btn btn-sm btn-outline-primary'; btn.type='button'; btn.textContent='+ Add Item';
+      btn.addEventListener('click',()=>{
+        const row=document.createElement('div'); row.className='input-group mb-2';
+        row.innerHTML=`<input class="form-control" placeholder="Item"><button class="btn btn-outline-danger" type="button">Remove</button>`;
+        row.querySelector('button').addEventListener('click',()=> row.remove());
+        items.appendChild(row);
+      });
+      body.appendChild(btn);
+      card.appendChild(body);
+      document.getElementById('custom-list').appendChild(card);
+    });
+  }
+
+  // Utility to create input rows
+  function inputGroup(label, type='text', value=''){
+    const div=document.createElement('div');
+    div.className='row g-2 align-items-center mb-2';
+    div.innerHTML=`<div class=\"col-md-3\"><label class=\"form-label\">${label}</label></div>
+                   <div class=\"col-md-9\"><input class=\"form-control\" type=\"${type}\" value=\"${value}\"></div>`;
+    return div;
+  }
+
+  function checkboxGroup(label, checked=false){
+    const div=document.createElement('div');
+    div.className='form-check mt-1';
+    div.innerHTML=`<input class="form-check-input" type="checkbox" ${checked? 'checked':''}> <label class="form-check-label">${label}</label>`;
+    return div;
+  }
+
+  function textareaGroup(label, value=''){
+    const div=document.createElement('div');
+    div.className='mb-2';
+    div.innerHTML=`<label class="form-label">${label}</label><textarea class="form-control" rows="3">${value}</textarea>`;
+    return div;
+  }
+
+  // Education
+  const eduList=document.getElementById('edu-list');
+  document.getElementById('add-edu').addEventListener('click',()=>{
+    const card=document.createElement('div'); card.className='card mb-2';
+    const body=document.createElement('div'); body.className='card-body';
+    body.appendChild(inputGroup('Level'));
+    body.appendChild(inputGroup('Institution (College/School)'));
+    body.appendChild(inputGroup('Specialization'));
+    body.appendChild(inputGroup('Percentage/CGPA'));
+    body.appendChild(inputGroup('Start Date','date'));
+    body.appendChild(inputGroup('End Date','date'));
+    body.appendChild(checkboxGroup('Currently studying here'));
+    card.appendChild(body); eduList.appendChild(card);
+  });
+
+  // Experience
+  const expList=document.getElementById('exp-list');
+  document.getElementById('add-exp').addEventListener('click',()=>{
+    const card=document.createElement('div'); card.className='card mb-2';
+    const body=document.createElement('div'); body.className='card-body';
+    body.appendChild(inputGroup('Company Name'));
+    body.appendChild(inputGroup('Job Title / Current Position'));
+    body.appendChild(inputGroup('Start Date','date'));
+    body.appendChild(inputGroup('End Date','date'));
+    body.appendChild(checkboxGroup('Currently working here'));
+    body.appendChild(textareaGroup('Roles & Responsibilities'));
+    body.appendChild(textareaGroup('Achievements / Highlights'));
+    card.appendChild(body); expList.appendChild(card);
+  });
+
+  // Skills adders
+  function addSkill(containerId){
+    const container=document.getElementById(containerId);
+    const row=document.createElement('div'); row.className='input-group mb-2';
+    row.innerHTML=`<input class="form-control" placeholder="Skill"><button class="btn btn-outline-danger" type="button">Remove</button>`;
+    row.querySelector('button').addEventListener('click',()=> row.remove());
+    container.appendChild(row);
+  }
+  document.getElementById('add-skill-tech').addEventListener('click',()=> addSkill('skills-tech'));
+  document.getElementById('add-skill-nontech').addEventListener('click',()=> addSkill('skills-nontech'));
+
+  // Custom sections
+  const customList=document.getElementById('custom-list');
+  document.getElementById('add-custom').addEventListener('click',()=>{
+    const card=document.createElement('div'); card.className='card mb-2';
+    const body=document.createElement('div'); body.className='card-body';
+    body.appendChild(inputGroup('Section Name'));
+    const items=document.createElement('div'); items.className='mt-2';
+    const addItem=()=>{
+      const row=document.createElement('div'); row.className='input-group mb-2';
+      row.innerHTML=`<input class="form-control" placeholder="Item"><button class="btn btn-outline-danger" type="button">Remove</button>`;
+      row.querySelector('button').addEventListener('click',()=> row.remove());
+      items.appendChild(row);
+    };
+    const btn=document.createElement('button'); btn.className='btn btn-sm btn-outline-primary'; btn.type='button'; btn.textContent='+ Add Item';
+    btn.addEventListener('click', addItem);
+    body.appendChild(items); body.appendChild(btn);
+    card.appendChild(body); customList.appendChild(card);
+  });
+
+  // Import file
+  document.getElementById('import-file').addEventListener('change', async (e)=>{
+    const file=e.target.files[0]; if(!file) return;
+    const fd=new FormData(); fd.append('file', file);
+  const resp=await API.request('/api/v1/resumes/import', { method:'POST', body: fd });
+  if(!resp.ok){ UI.toast('Import failed', 'error'); return; }
+    const json=await resp.json();
+    try {
+      const d=json.data || {};
+      fillFromData(d);
+      // Expand sections to let user review
+      document.getElementById('collapseEducation').classList.add('show');
+      document.getElementById('collapseExperience').classList.add('show');
+      document.getElementById('collapseSkills').classList.add('show');
+    } catch(err){
+      console.error('Autofill failed', err);
+    }
+  });
+
+  function collectData(){
+    const data={
+      personal_info:{
+        full_name: document.getElementById('pi-fullname').value.trim(),
+        email: document.getElementById('pi-email').value.trim() || null,
+        phone: document.getElementById('pi-phone').value.trim() || null,
+        city: document.getElementById('pi-city').value.trim() || null,
+        country: document.getElementById('pi-country').value.trim() || null,
+      },
+      education:[], experience:[],
+      skills:{ technical:[], non_technical:[] },
+      custom_sections:[]
+    };
+    // Gather skills
+    document.querySelectorAll('#skills-tech .input-group input').forEach(i=> { const v=i.value.trim(); if(v) data.skills.technical.push(v); });
+    document.querySelectorAll('#skills-nontech .input-group input').forEach(i=> { const v=i.value.trim(); if(v) data.skills.non_technical.push(v); });
+
+    // Gather education entries
+    document.querySelectorAll('#edu-list .card').forEach(card=>{
+      const inputs=card.querySelectorAll('input');
+      data.education.push({
+        level: inputs[0].value,
+        institution: inputs[1].value,
+        specialization: inputs[2].value,
+        score: inputs[3].value,
+        start_date: inputs[4].value || null,
+        end_date: inputs[5].value || null,
+        current: inputs[6].checked
+      });
+    });
+
+    // Gather experience entries
+    document.querySelectorAll('#exp-list .card').forEach(card=>{
+      const inputs=card.querySelectorAll('input');
+      const textareas=card.querySelectorAll('textarea');
+      data.experience.push({
+        company: inputs[0].value, title: inputs[1].value,
+        start_date: inputs[2].value || null, end_date: inputs[3].value || null,
+        current: inputs[4].checked, responsibilities: textareas[0]?.value || null,
+        achievements: textareas[1]?.value || null,
+      });
+    });
+
+    // Gather custom sections
+    document.querySelectorAll('#custom-list .card').forEach(card=>{
+      const name=card.querySelector('input')?.value || 'Custom';
+      const items=[]; card.querySelectorAll('.input-group input').forEach(i=> { const v=i.value.trim(); if(v) items.push(v); });
+      data.custom_sections.push({ name, items });
+    });
+
+    return data;
+  }
+
+  async function postJSON(url, body){
+    const resp = await API.request(url, { method:'POST', body: JSON.stringify(body) });
+    if(!resp.ok) throw new Error('Request failed');
+    return resp.json();
+  }
+
+  // Save draft
+  document.getElementById('save-draft').addEventListener('click', async ()=>{
+    try{ const data=collectData(); const res=await postJSON('/api/v1/resumes/save-draft', { data }); UI.toast('Draft saved. ID: '+res.id, 'success'); }
+    catch(e){ UI.toast(e.message || 'Failed to save draft', 'error'); }
+  });
+
+  // Edit mode: load existing resume if ?edit=ID is present
+  let editId = null;
+  try{
+    const params = new URLSearchParams(location.search);
+    editId = params.get('edit');
+    if(editId){
+      const resp = await API.request(`/api/v1/resumes/${editId}`);
+      if(resp.ok){
+        const json = await resp.json();
+        if(json?.data) fillFromData(json.data);
+      } else {
+        const msg = await resp.text().catch(()=> '');
+        UI.toast('Failed to load resume #'+editId+(msg? ': '+msg: ''), 'error');
+      }
+    }
+  } catch {}
+
+  // Submit
+  document.getElementById('submit').addEventListener('click', async ()=>{
+    const bodyEl = document.getElementById('submitStatusBody');
+    const viewBtn = document.getElementById('viewResumesBtn');
+    bodyEl.textContent = 'Submitting...';
+    viewBtn.classList.add('d-none');
+    UI.showModal('submitStatusModal');
+    try{
+      const data=collectData();
+      const res=await postJSON('/api/v1/resumes/submit', { id: editId ? Number(editId) : undefined, data });
+      bodyEl.innerHTML = `Resume saved successfully. ID: <strong>${res.id}</strong>`;
+      viewBtn.classList.remove('d-none');
+    } catch(e){
+      bodyEl.textContent = 'Error while saving resume: ' + (e?.message || 'Unknown error');
+    }
+  });
+
+  // AI targeted resume
+  document.getElementById('ai-targeted').addEventListener('click', async ()=>{
+    try{
+      const data = collectData();
+  const job_description = document.getElementById('job-desc').value.trim();
+  if(!job_description){ UI.toast('Please paste a job description first.', 'info'); return; }
+      const resp = await API.request('/api/v1/resumes/targeted', { method: 'POST', body: JSON.stringify({ data, job_description }) });
+      if(!resp.ok){ throw new Error('Targeting failed'); }
+      const json = await resp.json();
+      fillFromData(json.data);
+      document.getElementById('collapseJD').classList.add('show');
+    } catch(e){ UI.toast(e.message || 'Failed to generate targeted resume', 'error'); }
+  });
+})();
+</script>
+{% endblock %}

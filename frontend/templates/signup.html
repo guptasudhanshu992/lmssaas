@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+{% from 'partials/breadcrumb.html' import breadcrumb %}
+{% from 'partials/page_header.html' import page_header %}
+
+{% block content %}
+<div class="container py-4">
+  {{ breadcrumb([
+    { 'label': 'Home', 'href': '/' },
+    { 'label': 'Sign up' }
+  ]) }}
+
+  {{ page_header('Create your account', 'Join and start building your career materials today.') }}
+
+  <div class="row justify-content-center">
+    <div class="col-12 col-md-8 col-lg-6">
+      <div class="card shadow-sm border-0">
+        <div class="card-body p-4">
+          <form id="signup-form" class="needs-validation" novalidate aria-labelledby="signup-title">
+            <h2 id="signup-title" class="h5 text-dark mb-3">Sign up with email</h2>
+            <div class="mb-3">
+              <label for="signup-email" class="form-label">Email</label>
+              <input type="email" class="form-control" id="signup-email" name="email" required autocomplete="email" placeholder="you@example.com" aria-describedby="emailHelp">
+              <div id="emailHelp" class="form-text">We'll never share your email.</div>
+              <div class="invalid-feedback">Please provide a valid email address.</div>
+            </div>
+            <div class="mb-3">
+              <label for="signup-password" class="form-label">Password</label>
+              <input type="password" class="form-control" id="signup-password" name="password" minlength="8" required autocomplete="new-password" placeholder="At least 8 characters">
+              <div class="invalid-feedback">Password must be at least 8 characters.</div>
+            </div>
+            <button class="btn btn-dark w-100" type="submit">Create account</button>
+          </form>
+
+          <hr class="my-4">
+
+          <div aria-labelledby="social-title">
+            <h3 id="social-title" class="h6 text-dark mb-3">Or continue with</h3>
+            <div class="row g-2 auth-social">
+              <div class="col-12 col-sm-6">
+                <a class="btn btn-google w-100 d-flex align-items-center justify-content-center gap-2" href="/api/v1/auth/oauth/google/login" role="button" aria-label="Continue with Google">
+                  <i class="fa-brands fa-google" aria-hidden="true"></i>
+                  <span>Google</span>
+                </a>
+              </div>
+              <div class="col-12 col-sm-6">
+                <a class="btn btn-github w-100 d-flex align-items-center justify-content-center gap-2" href="/api/v1/auth/oauth/github/login" role="button" aria-label="Continue with GitHub">
+                  <i class="fa-brands fa-github" aria-hidden="true"></i>
+                  <span>GitHub</span>
+                </a>
+              </div>
+              <div class="col-12 col-sm-6">
+                <a class="btn btn-facebook w-100 d-flex align-items-center justify-content-center gap-2" href="/api/v1/auth/oauth/facebook/login" role="button" aria-label="Continue with Facebook">
+                  <i class="fa-brands fa-facebook" aria-hidden="true"></i>
+                  <span>Facebook</span>
+                </a>
+              </div>
+              <div class="col-12 col-sm-6">
+                <a class="btn btn-linkedin w-100 d-flex align-items-center justify-content-center gap-2" href="/api/v1/auth/oauth/linkedin/login" role="button" aria-label="Continue with LinkedIn">
+                  <i class="fa-brands fa-linkedin" aria-hidden="true"></i>
+                  <span>LinkedIn</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <p class="text-center mt-3">Already have an account? <a href="/login" class="link-dark">Log in</a></p>
+    </div>
+  </div>
+</div>
+
+<style>
+  /* Strict black and white base; social use brand colors */
+  body { background-color: #fff; color: #000; }
+  .card { background-color: #fff; color: #000; }
+  .btn-dark { background-color: #000; border-color: #000; }
+  .btn-dark:hover { background-color: #111; border-color: #111; }
+  .link-dark { color: #000; }
+  .link-dark:hover { color: #111; }
+
+  /* Social brand colors */
+  .btn-google { background-color: #DB4437; color: #fff; }
+  .btn-google:hover { background-color: #c23b30; color: #fff; }
+  .btn-github { background-color: #24292E; color: #fff; }
+  .btn-github:hover { background-color: #1f2327; color: #fff; }
+  .btn-facebook { background-color: #1877F2; color: #fff; }
+  .btn-facebook:hover { background-color: #166fe0; color: #fff; }
+  .btn-linkedin { background-color: #0A66C2; color: #fff; }
+  .btn-linkedin:hover { background-color: #095aaE; color: #fff; }
+
+  /* Accessibility improvements */
+  .form-control:focus { box-shadow: 0 0 0 .2rem rgba(0,0,0,.15); border-color: #000; }
+  .btn:focus { box-shadow: 0 0 0 .2rem rgba(0,0,0,.2); }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
+</style>
+{% endblock %}

@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}Interview Prep{% endblock %}
+{% from 'partials/breadcrumb.html' import breadcrumb %}
+{% from 'partials/page_header.html' import page_header %}
+
+{% block content %}
+{{ breadcrumb([
+  { 'label': 'Home', 'href': '/' },
+  { 'label': 'Interview Prep' }
+]) }}
+
+{{ page_header('Prep for the Interview', 'Select a resume and job description. We’ll generate 100 questions to help you practice.') }}
+
+<div class="container">
+
+  <div class="card mb-3">
+    <div class="card-body">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label">Select Resume</label>
+          <select id="resumeSelect" class="form-select"><option>Loading...</option></select>
+        </div>
+        <div class="col-12">
+          <label class="form-label">Job Description</label>
+          <textarea id="jd" class="form-control" rows="6" placeholder="Paste the job description here..."></textarea>
+        </div>
+        <div class="col-12 d-flex gap-2">
+          <button id="generateBtn" class="btn btn-primary">Generate Questions</button>
+          <button id="copyBtn" class="btn btn-outline-primary" disabled>Copy All</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="result" class="card d-none mt-3">
+    <div class="card-header">Generated Questions (<span id="count">0</span>)</div>
+    <div class="card-body">
+      <ol id="questions" class="ms-3"></ol>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(async () => {
+  const resumeSelect = document.getElementById('resumeSelect');
+  const jd = document.getElementById('jd');
+  const generateBtn = document.getElementById('generateBtn');
+  const copyBtn = document.getElementById('copyBtn');
+  const result = document.getElementById('result');
+  const countEl = document.getElementById('count');
+  const questionsEl = document.getElementById('questions');
+
+  // Load resumes
+  try {
+    const res = await API.request('/api/v1/resumes/');
+    const items = await res.json();
+    const list = Array.isArray(items) ? items : (items.items || []);
+    resumeSelect.innerHTML = '<option value="">Select a resume...</option>' + list.map(r => {
+      const name = r.data?.personal_info?.full_name || `Resume ${r.id}`;
+      const when = r.created_at ? new Date(r.created_at).toLocaleString() : '';
+      return `<option value="${r.id}">${name}${when ? ' • ' + when : ''}</option>`;
+    }).join('');
+  } catch (e) {
+    resumeSelect.innerHTML = '<option value="">Failed to load</option>';
+  }
+
+  function render(questions) {
+    if (!questions || !questions.length) return;
+    result.classList.remove('d-none');
+    countEl.textContent = questions.length;
+    questionsEl.innerHTML = questions.map(q => `<li>${q}</li>`).join('');
+    copyBtn.disabled = false;
+  }
+
+  generateBtn.addEventListener('click', async () => {
+    const rid = parseInt(resumeSelect.value || '0', 10);
+    if (!rid) { alert('Please select a resume'); return; }
+    try {
+      const resp = await API.request('/api/v1/interview/generate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ resume_id: rid, job_description: jd.value || '' })
+      });
+      if (!resp.ok) { const t = await resp.text(); throw new Error(t); }
+      const json = await resp.json();
+      render(json.questions || []);
+    } catch (e) {
+      alert('Failed to generate questions');
+      console.error(e);
+    }
+  });
+
+  copyBtn.addEventListener('click', async () => {
+    const text = Array.from(questionsEl.querySelectorAll('li')).map(li => li.textContent).join('\n');
+    try { await navigator.clipboard.writeText(text); copyBtn.textContent = 'Copied!'; setTimeout(() => copyBtn.textContent = 'Copy All', 1500); } catch {}
+  });
+})();
+</script>
+{% endblock %}
