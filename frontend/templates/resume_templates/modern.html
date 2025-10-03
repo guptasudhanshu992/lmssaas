@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Resume - Modern</title>
+<style>
+@page { size: A4; margin: 24pt; }
+body{ font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; font-size:11pt; color:#111; }
+header{ display:flex; justify-content:space-between; align-items:flex-start; border-bottom:2px solid #000; padding-bottom:6pt; margin-bottom:10pt; }
+.name{ font-size:22pt; font-weight:700; }
+.meta{ color:#555; font-size:10pt; }
+section{ margin: 12pt 0; }
+section h2{ font-size:12pt; text-transform:uppercase; letter-spacing:.5pt; margin:0 0 6pt; }
+li{ margin-bottom:3pt; }
+</style></head>
+<body>
+<header>
+  <div class="name">{{ data.personal_info.full_name or '' }}</div>
+  <div class="meta">{{ data.personal_info.email or '' }}<br>{{ data.personal_info.phone or '' }}<br>{{ data.personal_info.city or '' }} {{ data.personal_info.country or '' }}</div>
+</header>
+<section>
+  <h2>Experience</h2>
+  {% for ex in data.experience %}
+  <div><strong>{{ ex.title }}</strong> — {{ ex.company }}{% if ex.current %} (Present){% endif %}</div>
+  {% if ex.achievements %}<ul><li>{{ ex.achievements }}</li></ul>{% endif %}
+  {% endfor %}
+</section>
+<section>
+  <h2>Education</h2>
+  {% for ed in data.education %}
+  <div><strong>{{ ed.level }}</strong> — {{ ed.institution }} {{ ed.score or '' }}</div>
+  {% endfor %}
+</section>
+<section>
+  <h2>Skills</h2>
+  <div><strong>Technical:</strong> {{ ', '.join(data.skills.technical) }}</div>
+  <div><strong>Non-Technical:</strong> {{ ', '.join(data.skills.non_technical) }}</div>
+</section>
+</body></html>

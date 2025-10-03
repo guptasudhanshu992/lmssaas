@@ -16,6 +16,26 @@
     <button class="btn btn-primary" id="submit"><i class="fa-solid fa-paper-plane me-1"></i> Submit</button>
   </div>
 
+  <!-- Templates Gallery -->
+  <div class="card mb-4">
+    <div class="card-header d-flex align-center justify-between">
+      <div class="d-flex align-center gap-2">
+        <i class="fa-regular fa-file"></i>
+        <h3 class="h5 m-0">Choose a Template</h3>
+      </div>
+    </div>
+    <div class="card-body">
+      <div id="templates-grid" class="row g-3"></div>
+      <div class="d-flex flex-wrap gap-2 mt-3">
+        <select id="export-format" class="form-select" style="max-width:200px">
+          <option value="pdf">PDF</option>
+          <option value="docx">DOCX</option>
+        </select>
+        <button class="btn btn-dark" id="export-template">Export in Selected Template</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Form Sections -->
   <div id="resumeForm">
     <!-- Job Description -->
@@ -444,6 +464,58 @@
   });
 
   // AI targeted resume
+  // Templates gallery
+  let selectedTemplate = 'classic';
+  async function loadTemplates(){
+    const resp = await API.request('/api/v1/resumes/templates');
+    if(!resp.ok) return;
+    const items = await resp.json();
+    const grid = document.getElementById('templates-grid');
+    grid.innerHTML = '';
+    if(!Array.isArray(items) || items.length === 0){
+      grid.innerHTML = '<div class="col-12 text-muted">No templates available right now.</div>';
+      return;
+    }
+    items.forEach(t => {
+      const col = document.createElement('div'); col.className = 'col-12 col-sm-6 col-lg-4 col-xl-3';
+      col.innerHTML = `
+        <div class="card template-card ${t.id === selectedTemplate ? 'active' : ''}" data-id="${t.id}">
+          <div class="card-body p-2">
+            <img src="${t.preview}" alt="${t.name} preview" class="w-100" loading="lazy">
+            <div class="d-flex justify-between items-center mt-2">
+              <strong>${t.name}</strong>
+              <button class="btn btn-sm btn-outline-primary select-template">Use</button>
+            </div>
+          </div>
+        </div>`;
+      grid.appendChild(col);
+      const img = col.querySelector('img');
+      img.addEventListener('error', ()=>{ img.src = '/static/images/templates/placeholder.svg'; });
+      col.querySelector('.select-template').addEventListener('click', ()=>{
+        selectedTemplate = t.id;
+        document.querySelectorAll('.template-card').forEach(c=> c.classList.remove('active'));
+        col.querySelector('.template-card').classList.add('active');
+      });
+    });
+  }
+  await loadTemplates();
+
+  // Export action
+  document.getElementById('export-template').addEventListener('click', async ()=>{
+    try{
+      const data = collectData();
+      const fmt = document.getElementById('export-format').value;
+      const resp = await API.request('/api/v1/resumes/export', { method:'POST', body: JSON.stringify({ template_id: selectedTemplate, format: fmt, data }) }, false);
+      if(!resp.ok) throw new Error('Export failed');
+      const blob = await resp.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = `resume_${selectedTemplate}.${fmt}`;
+      document.body.appendChild(a); a.click(); a.remove();
+      window.URL.revokeObjectURL(url);
+      UI.toast('Export started', 'success');
+    } catch(e){ UI.toast(e.message || 'Export failed', 'error'); }
+  });
   document.getElementById('ai-targeted').addEventListener('click', async ()=>{
     try{
       const data = collectData();

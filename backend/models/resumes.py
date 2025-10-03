@@ -67,3 +67,8 @@ class ResumeResponse(BaseModel):
 class TargetRequest(BaseModel):
     data: ResumeData
     job_description: str
+
+class ExportRequest(BaseModel):
+    template_id: str
+    format: str  # 'docx' | 'pdf'
+    data: ResumeData

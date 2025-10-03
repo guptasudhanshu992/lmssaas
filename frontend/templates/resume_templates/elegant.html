@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Resume - Elegant</title>
+<style>
+body{ font-family: Georgia, 'Times New Roman', Times, serif; font-size:12pt; color:#111; }
+h1{ font-size:24pt; border-bottom:1px solid #000; margin:0 0 8pt; }
+section{ margin: 12pt 0; }
+section h2{ font-size:13pt; margin:0 0 6pt; }
+</style></head>
+<body>
+<h1>{{ data.personal_info.full_name or '' }}</h1>
+<div>{{ data.personal_info.email or '' }} • {{ data.personal_info.phone or '' }} • {{ data.personal_info.city or '' }} {{ data.personal_info.country or '' }}</div>
+<section>
+  <h2>Work Experience</h2>
+  {% for ex in data.experience %}
+  <p><strong>{{ ex.title }}</strong> — {{ ex.company }}</p>
+  {% if ex.responsibilities %}<p>{{ ex.responsibilities }}</p>{% endif %}
+  {% endfor %}
+</section>
+<section>
+  <h2>Education</h2>
+  {% for ed in data.education %}
+  <p><strong>{{ ed.level }}</strong>, {{ ed.institution }} {{ ed.specialization or '' }} {{ ed.score or '' }}</p>
+  {% endfor %}
+</section>
+<section>
+  <h2>Skills</h2>
+  <p><strong>Technical:</strong> {{ ', '.join(data.skills.technical) }}</p>
+  <p><strong>Non-Technical:</strong> {{ ', '.join(data.skills.non_technical) }}</p>
+</section>
+</body></html>

@@ -21,16 +21,25 @@
         <div class="collapse navbar-collapse" id="navbarNav">
           <ul class="navbar-nav primary-nav me-lg-3">
             <li class="nav-item">
-              <a class="nav-link {% if request and request.url.path.startswith('/resumes') %}active{% endif %}" href="/resumes" aria-current="{% if request and request.url.path.startswith('/resumes') %}page{% else %}false{% endif %}">Resumes</a>
+              <a class="nav-link {% if request and request.url.path == '/' %}active{% endif %}" href="/" aria-current="{% if request and request.url.path == '/' %}page{% else %}false{% endif %}">Home</a>
+            </li>
+            <li class="nav-item dropdown">
+              <a class="nav-link dropdown-toggle" href="#" role="button" aria-expanded="false">Career Tools <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></a>
+              <ul class="dropdown-menu" role="menu" aria-label="Career Tools">
+                <li><a class="dropdown-item" href="/resumes">Resumes</a></li>
+                <li><a class="dropdown-item" href="/cover-letters">Cover Letters</a></li>
+                <li><a class="dropdown-item" href="/ats-score">ATS Score</a></li>
+                <li><a class="dropdown-item" href="/interview-prep">Interview Prep</a></li>
+              </ul>
             </li>
             <li class="nav-item">
-              <a class="nav-link {% if request and request.url.path.startswith('/cover-letters') %}active{% endif %}" href="/cover-letters" aria-current="{% if request and request.url.path.startswith('/cover-letters') %}page{% else %}false{% endif %}">Cover Letters</a>
+              <a class="nav-link {% if request and request.url.path.startswith('/blog') %}active{% endif %}" href="/blog" aria-current="{% if request and request.url.path.startswith('/blog') %}page{% else %}false{% endif %}">Blog</a>
             </li>
             <li class="nav-item">
-              <a class="nav-link {% if request and request.url.path.startswith('/ats-score') %}active{% endif %}" href="/ats-score" aria-current="{% if request and request.url.path.startswith('/ats-score') %}page{% else %}false{% endif %}">ATS Score</a>
+              <a class="nav-link {% if request and request.url.path.startswith('/pricing') %}active{% endif %}" href="/pricing" aria-current="{% if request and request.url.path.startswith('/pricing') %}page{% else %}false{% endif %}">Pricing</a>
             </li>
             <li class="nav-item">
-              <a class="nav-link {% if request and request.url.path.startswith('/interview-prep') %}active{% endif %}" href="/interview-prep" aria-current="{% if request and request.url.path.startswith('/interview-prep') %}page{% else %}false{% endif %}">Interview Prep</a>
+              <a class="nav-link {% if request and request.url.path.startswith('/about') %}active{% endif %}" href="/about" aria-current="{% if request and request.url.path.startswith('/about') %}page{% else %}false{% endif %}">About Us</a>
             </li>
           </ul>
           <ul class="navbar-nav ms-auto align-items-lg-center" id="nav-auth">
@@ -48,54 +57,8 @@
     <div class="toast-container" id="toast-container" aria-live="polite" aria-atomic="true"></div>
 
     <footer class="site-footer mt-auto" role="contentinfo">
-      <div class="container py-5">
-        <div class="row g-4">
-          <div class="col-12 col-md-4">
-            <a class="navbar-brand d-inline-flex align-items-center gap-2 mb-2" href="/">
-              <img src="{{ url_for('static', path='images/logo.png') }}" alt="Logo" width="28" height="28" class="rounded" loading="lazy">
-              <span class="fw-semibold">LMS SaaS</span>
-            </a>
-            <p class="text-secondary small mb-3">Build resumes, generate cover letters, score with ATS, and prep for interviews—all in one place.</p>
-            <div class="d-flex gap-3">
-              <a class="text-secondary footer-icon" href="#" aria-label="Twitter"><i class="fa-brands fa-x-twitter"></i></a>
-              <a class="text-secondary footer-icon" href="#" aria-label="GitHub"><i class="fa-brands fa-github"></i></a>
-              <a class="text-secondary footer-icon" href="#" aria-label="LinkedIn"><i class="fa-brands fa-linkedin"></i></a>
-            </div>
-          </div>
-          <div class="col-6 col-md-2">
-            <h6 class="text-dark fw-semibold mb-3">Product</h6>
-            <ul class="list-unstyled small m-0">
-              <li><a class="footer-link" href="/resumes">Resumes</a></li>
-              <li><a class="footer-link" href="/cover-letters">Cover Letters</a></li>
-              <li><a class="footer-link" href="/ats-score">ATS Score</a></li>
-              <li><a class="footer-link" href="/interview-prep">Interview Prep</a></li>
-            </ul>
-          </div>
-          <div class="col-6 col-md-2">
-            <h6 class="text-dark fw-semibold mb-3">Resources</h6>
-            <ul class="list-unstyled small m-0">
-              <li><a class="footer-link" href="#">Docs</a></li>
-              <li><a class="footer-link" href="#">Guides</a></li>
-              <li><a class="footer-link" href="#">Blog</a></li>
-            </ul>
-          </div>
-          <div class="col-12 col-md-4">
-            <h6 class="text-dark fw-semibold mb-3">Stay up to date</h6>
-            <form class="d-flex gap-2" onsubmit="event.preventDefault();">
-              <input type="email" class="form-control" placeholder="Email address" aria-label="Email for newsletter">
-              <button class="btn btn-dark" type="submit">Subscribe</button>
-            </form>
-          </div>
-        </div>
-        <hr class="mt-5 mb-3">
-        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2">
-          <p class="small text-secondary m-0">&copy; {{ (now() if now else '') }} LMS SaaS. All rights reserved.</p>
-          <div class="d-flex gap-3 small">
-            <a class="footer-link" href="#">Privacy</a>
-            <a class="footer-link" href="#">Terms</a>
-            <a class="footer-link" href="#">Contact</a>
-          </div>
-        </div>
+      <div class="container py-4">
+        <p class="small text-secondary m-0">&copy; {{ (now() if now else '') }} LMS SaaS.</p>
       </div>
     </footer>
 

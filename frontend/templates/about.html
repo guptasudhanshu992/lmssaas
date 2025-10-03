@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% import 'partials/breadcrumb.html' as bc %}
+{% import 'partials/page_header.html' as ph %}
+{% block content %}
+  {{ ph.page_header('About Us', 'Learn more about LMS SaaS and our mission.') }}
+  <div class="container">
+    {{ bc.breadcrumb([
+      {'label': 'Home', 'href': '/'},
+      {'label': 'About Us', 'href': '/about'}
+    ]) }}
+
+    <div class="row g-4 mb-5">
+      <div class="col-12">
+        <div class="card shadow-sm">
+          <div class="card-body">
+            <h2 class="h3 mb-3">Our Mission</h2>
+            <p class="lead">We help candidates build standout resumes, craft tailored cover letters, optimize for ATS, and prepare confidently for interviews—all in a clean, fast experience.</p>
+            <p>Our platform blends thoughtful UX with modern AI assistance to make every step of the career journey more effective and less stressful.</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-md-4">
+        <div class="card">
+          <div class="card-body">
+            <h3 class="h4 mb-2">What we value</h3>
+            <ul class="list-unstyled m-0">
+              <li>• Simplicity and clarity</li>
+              <li>• Privacy and security</li>
+              <li>• Helpful, truthful AI</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-md-4">
+        <div class="card">
+          <div class="card-body">
+            <h3 class="h4 mb-2">The product</h3>
+            <p class="mb-0">Resumes, cover letters, ATS scoring, and interview prep in one place, designed with accessibility and performance in mind.</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-md-4">
+        <div class="card">
+          <div class="card-body">
+            <h3 class="h4 mb-2">Contact</h3>
+            <p class="mb-2">Have feedback or questions?</p>
+            <a class="btn btn-outline-secondary btn-sm" href="#">Get in touch</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

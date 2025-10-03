@@ -1,7 +1,7 @@
 from __future__ import annotations
 from fastapi import APIRouter, UploadFile, File, Depends, HTTPException, status, Request
 from typing import Optional
-from backend.models.resumes import ImportResponse, ResumeData, SaveDraftRequest, SaveDraftResponse, SubmitRequest, ResumeResponse, TargetRequest
+from backend.models.resumes import ImportResponse, ResumeData, SaveDraftRequest, SaveDraftResponse, SubmitRequest, ResumeResponse, TargetRequest, ExportRequest
 from backend.db import get_db
 from sqlalchemy.ext.asyncio import AsyncSession
 from backend.services.resumes import ResumeService
@@ -50,21 +50,6 @@ async def submit(req: SubmitRequest, db: AsyncSession = Depends(get_db), uid: in
     return SaveDraftResponse(id=rid)
 
 
-@router.get('/{id}', response_model=ResumeResponse)
-async def get_resume(id: int, db: AsyncSession = Depends(get_db), uid: int = Depends(get_current_user_id)):
-    svc = ResumeService(db, uid)
-    data = await svc.get_resume(id)
-    if not data:
-        raise HTTPException(status_code=404, detail='Resume not found')
-    # Fetch timestamp from DB again for response
-    # Minimal query reuse from service to avoid broad changes
-    from sqlalchemy import select
-    from backend.models.sql_resume_models import Resume
-    row = (await db.execute(select(Resume).where(Resume.id == id, Resume.user_id == uid))).scalar_one_or_none()
-    created_at = row.created_at.isoformat() if row and getattr(row, 'created_at', None) else None
-    return ResumeResponse(id=id, user_id=uid, status=row.status if row else 'submitted', data=data, created_at=created_at)
-
-
 # New: list and delete resumes
 @router.get('/', response_model=List[ResumeResponse])
 async def list_resumes(db: AsyncSession = Depends(get_db), uid: int = Depends(get_current_user_id)):
@@ -86,3 +71,44 @@ async def delete_resume(id: int, db: AsyncSession = Depends(get_db), uid: int = 
 async def create_targeted(req: TargetRequest):
     updated = await ResumeParser.tailor_with_llm(req.data, req.job_description)
     return ImportResponse(data=updated or req.data)
+
+# --- Resume Templates & Export ---
+@router.get('/templates', response_model=list[dict])
+async def list_templates():
+    # 5 templates ids with names and preview urls
+    templates = [
+        {"id": "classic", "name": "Classic", "preview": "/static/images/templates/classic.svg"},
+        {"id": "modern", "name": "Modern", "preview": "/static/images/templates/modern.svg"},
+        {"id": "elegant", "name": "Elegant", "preview": "/static/images/templates/elegant.svg"},
+        {"id": "compact", "name": "Compact", "preview": "/static/images/templates/compact.svg"},
+        {"id": "bold", "name": "Bold", "preview": "/static/images/templates/bold.svg"},
+    ]
+    return templates
+
+@router.post('/export')
+async def export_resume(req: ExportRequest, db: AsyncSession = Depends(get_db), uid: int = Depends(get_current_user_id)):
+    from backend.services.resumes import ExportService
+    svc = ExportService()
+    try:
+        content, filename, media_type = await svc.render(req.template_id, req.format, req.data)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    from fastapi.responses import StreamingResponse
+    return StreamingResponse(iter([content]), media_type=media_type, headers={
+        'Content-Disposition': f'attachment; filename="{filename}"'
+    })
+
+
+@router.get('/{id}', response_model=ResumeResponse)
+async def get_resume(id: int, db: AsyncSession = Depends(get_db), uid: int = Depends(get_current_user_id)):
+    svc = ResumeService(db, uid)
+    data = await svc.get_resume(id)
+    if not data:
+        raise HTTPException(status_code=404, detail='Resume not found')
+    # Fetch timestamp from DB again for response
+    # Minimal query reuse from service to avoid broad changes
+    from sqlalchemy import select
+    from backend.models.sql_resume_models import Resume
+    row = (await db.execute(select(Resume).where(Resume.id == id, Resume.user_id == uid))).scalar_one_or_none()
+    created_at = row.created_at.isoformat() if row and getattr(row, 'created_at', None) else None
+    return ResumeResponse(id=id, user_id=uid, status=row.status if row else 'submitted', data=data, created_at=created_at)

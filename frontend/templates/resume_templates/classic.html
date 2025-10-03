@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Resume - Classic</title>
+<style>
+body{ font-family: Arial, Helvetica, sans-serif; font-size:12pt; color:#111; }
+h1{ font-size:20pt; margin:0 0 4pt; }
+section{ margin: 10pt 0; }
+section h2{ font-size:13pt; border-bottom:1px solid #333; margin:0 0 6pt; padding-bottom:2pt; }
+ul{ margin:4pt 0 0 14pt; }
+.small{ color:#555; }
+</style></head>
+<body>
+<h1>{{ data.personal_info.full_name or '' }}</h1>
+<div class="small">{{ data.personal_info.email or '' }} | {{ data.personal_info.phone or '' }} | {{ data.personal_info.city or '' }} {{ data.personal_info.country or '' }}</div>
+<section>
+  <h2>Work Experience</h2>
+  {% for ex in data.experience %}
+  <div><strong>{{ ex.title }}</strong> — {{ ex.company }}{% if ex.current %} (Present){% endif %}</div>
+  {% if ex.responsibilities %}<div>{{ ex.responsibilities }}</div>{% endif %}
+  {% if ex.achievements %}<div>{{ ex.achievements }}</div>{% endif %}
+  {% endfor %}
+</section>
+<section>
+  <h2>Education</h2>
+  {% for ed in data.education %}
+  <div><strong>{{ ed.level }}</strong> — {{ ed.institution }}{% if ed.specialization %} ({{ ed.specialization }}){% endif %} {{ ed.score or '' }}</div>
+  {% endfor %}
+</section>
+<section>
+  <h2>Skills</h2>
+  <div><strong>Technical:</strong> {{ ', '.join(data.skills.technical) }}</div>
+  <div><strong>Non-Technical:</strong> {{ ', '.join(data.skills.non_technical) }}</div>
+</section>
+{% for cs in data.custom_sections %}
+<section>
+  <h2>{{ cs.name }}</h2>
+  <ul>
+  {% for it in cs["items"] %}<li>{{ it }}</li>{% endfor %}
+  </ul>
+</section>
+{% endfor %}
+</body></html>

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Resume - Bold</title>
+<style>
+@page { size: A4; margin: 20pt; }
+body{ font-family: 'Trebuchet MS', Arial, Helvetica, sans-serif; font-size:11pt; color:#111; }
+.header{ background:#000; color:#fff; padding:10pt; margin-bottom:12pt; }
+.header .name{ font-size:20pt; font-weight:700; }
+section{ margin: 10pt 0; }
+section h2{ font-size:12pt; border-left:4pt solid #000; padding-left:6pt; margin:0 0 6pt; }
+</style></head>
+<body>
+<div class="header"><div class="name">{{ data.personal_info.full_name or '' }}</div><div>{{ data.personal_info.email or '' }} • {{ data.personal_info.phone or '' }}</div></div>
+<section>
+  <h2>Experience</h2>
+  {% for ex in data.experience %}
+  <div><strong>{{ ex.title }}</strong> — {{ ex.company }}</div>
+  {% endfor %}
+</section>
+<section>
+  <h2>Education</h2>
+  {% for ed in data.education %}
+  <div><strong>{{ ed.level }}</strong> — {{ ed.institution }}</div>
+  {% endfor %}
+</section>
+<section>
+  <h2>Skills</h2>
+  <div>{{ ', '.join(data.skills.technical) }}</div>
+  <div>{{ ', '.join(data.skills.non_technical) }}</div>
+</section>
+</body></html>

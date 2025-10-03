@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% import 'partials/breadcrumb.html' as bc %}
+{% import 'partials/page_header.html' as ph %}
+{% block content %}
+  {{ ph.page_header('Blog', 'Insights and guides to help you land the job you want.') }}
+  <div class="container">
+    {{ bc.breadcrumb([
+      {'label': 'Home', 'href': '/'},
+      {'label': 'Blog', 'href': '/blog'}
+    ]) }}
+
+    <div class="row g-4 mb-5">
+      <div class="col-12">
+        <div class="list-group">
+          <a class="list-group-item" href="#"><strong>How to tailor your resume for every application</strong><br><span class="small text-secondary">A practical approach to aligning your resume with the job description.</span></a>
+          <a class="list-group-item" href="#"><strong>Cover letters that get interviews</strong><br><span class="small text-secondary">Simple structure and tips that consistently work.</span></a>
+          <a class="list-group-item" href="#"><strong>Beat the ATS: formatting and content</strong><br><span class="small text-secondary">Common ATS pitfalls and how to avoid them.</span></a>
+          <a class="list-group-item" href="#"><strong>Interview prep: from research to rehearsal</strong><br><span class="small text-secondary">Build a repeatable prep routine for confidence on the day.</span></a>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

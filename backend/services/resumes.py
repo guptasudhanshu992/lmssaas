@@ -5,6 +5,15 @@ from backend.models.resumes import ResumeData
 from backend.models.sql_resume_models import ResumeDraft, Resume
 import json
 from typing import Optional
+from typing import Tuple
+from jinja2 import Environment, FileSystemLoader, select_autoescape
+from docx import Document
+import io
+try:
+    from weasyprint import HTML
+    WEASY=True
+except Exception:
+    WEASY=False
 
 class ResumeService:
     def __init__(self, db: AsyncSession, user_id: int):
@@ -76,3 +85,98 @@ class ResumeService:
         await self.db.delete(row)
         await self.db.commit()
         return True
+
+
+class ExportService:
+    def __init__(self) -> None:
+        self.env = Environment(
+            loader=FileSystemLoader('frontend/templates/resume_templates'),
+            autoescape=select_autoescape(['html', 'xml'])
+        )
+
+    async def render(self, template_id: str, fmt: str, data: ResumeData) -> Tuple[bytes, str, str]:
+        fmt = fmt.lower().strip()
+        if fmt not in {"docx", "pdf"}:
+            raise ValueError("Unsupported format")
+        template_name = f"{template_id}.html"
+        try:
+            template = self.env.get_template(template_name)
+        except Exception:
+            raise ValueError("Unknown template id")
+        html = template.render(data=data.model_dump())
+        if fmt == 'docx':
+            # Semantics-aware HTML -> DOCX for ATS friendliness
+            doc = Document()
+            try:
+                from bs4 import BeautifulSoup  # type: ignore
+                soup = BeautifulSoup(html, 'html.parser')
+                def add_text(txt: str, style: str | None = None):
+                    if not txt or not txt.strip():
+                        return
+                    if style:
+                        doc.add_paragraph(txt.strip(), style=style)
+                    else:
+                        doc.add_paragraph(txt.strip())
+                # Name/title in H1 if present
+                h1s = soup.find_all('h1')
+                for h in h1s:
+                    add_text(h.get_text(strip=True), style='Title')
+                # Process sections in order: h2 headings with following content
+                for node in soup.body.descendants if soup.body else soup.descendants:
+                    if getattr(node, 'name', None) == 'h2':
+                        add_text(node.get_text(strip=True), style='Heading 2')
+                    elif getattr(node, 'name', None) in ('p', 'div'):
+                        txt = node.get_text(' ', strip=True)
+                        add_text(txt)
+                    elif getattr(node, 'name', None) in ('ul', 'ol'):
+                        for li in node.find_all('li', recursive=False):
+                            p = doc.add_paragraph(li.get_text(' ', strip=True))
+                            p.style = 'List Bullet'
+                # Ensure at least some content exists
+                if not doc.paragraphs:
+                    add_text(soup.get_text('\n', strip=True))
+            except Exception:
+                # Fallback: naive strip of HTML tags
+                import re
+                plain = re.sub(r'<[^>]+>', '', html)
+                for line in (l for l in plain.splitlines() if l.strip()):
+                    doc.add_paragraph(line.strip())
+            buf = io.BytesIO()
+            doc.save(buf)
+            content = buf.getvalue()
+            return content, f"resume_{template_id}.docx", 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+        else:
+            if not WEASY:
+                # Fallback PDF using reportlab if WeasyPrint is unavailable
+                try:
+                    from reportlab.lib.pagesizes import LETTER
+                    from reportlab.pdfgen import canvas
+                except Exception as e:
+                    raise ValueError("PDF export requires WeasyPrint or reportlab to be installed.") from e
+                # Convert HTML to plain text with basic structure so we don't print HTML tags
+                text_lines = []
+                try:
+                    from bs4 import BeautifulSoup  # type: ignore
+                    soup = BeautifulSoup(html, 'html.parser')
+                    # Add bullet prefix for list items
+                    for li in soup.find_all('li'):
+                        li.insert_before('\n• ')
+                    plain = soup.get_text('\n')
+                    text_lines = [line.rstrip() for line in plain.splitlines() if line.strip()]
+                except Exception:
+                    import re
+                    plain = re.sub(r'<[^>]+>', '', html)
+                    text_lines = [line.strip() for line in plain.splitlines() if line.strip()]
+                packet = io.BytesIO()
+                c = canvas.Canvas(packet, pagesize=LETTER)
+                y=760
+                for line in text_lines:
+                    c.drawString(40, y, line[:100])
+                    y -= 14
+                    if y < 40:
+                        c.showPage(); y=760
+                c.save()
+                content = packet.getvalue()
+            else:
+                content = HTML(string=html, base_url='.').write_pdf()
+            return content, f"resume_{template_id}.pdf", 'application/pdf'

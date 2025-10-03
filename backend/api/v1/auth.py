@@ -83,8 +83,11 @@ async def signup(payload: UserCreate, db: AsyncSession = Depends(get_db)):
 
 @router.post("/login", response_model=TokenResponse)
 async def login(payload: UserLogin, response: Response, db: AsyncSession = Depends(get_db)):
+    # Clean inputs to mitigate injection and malformed data
+    clean_email = _sanitize_email(payload.email)
+    clean_password = _sanitize_password(payload.password)
     svc = AuthService(db)
-    user = await svc.authenticate(payload.email, payload.password)
+    user = await svc.authenticate(clean_email, clean_password)
     access, refresh, jti = await svc.create_tokens_for_user(user)
     set_refresh_cookie(response, refresh)
     return TokenResponse(access_token=access)

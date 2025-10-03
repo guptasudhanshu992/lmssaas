@@ -1,10 +1,144 @@
 {% extends 'base.html' %}
 {% block content %}
-<div class="p-5 mb-4 bg-light rounded-3">
-  <div class="container-fluid py-5">
-    <h1 class="display-5 fw-bold">Welcome</h1>
-    <p class="col-md-8 fs-4">Authentication module with roles and subscriptions.</p>
-    <a href="/dashboard" class="btn btn-primary btn-lg">Go to Dashboard</a>
+
+<!-- Hero Section -->
+<section class="hero py-5 mb-4">
+  <div class="container">
+    <div class="row align-items-center g-4">
+      <div class="col-12 col-lg-6">
+        <h1 class="h1 mb-3">Land your next role with a sharper resume, tailored letters, and confident interviews.</h1>
+        <p class="lead mb-4">Build, optimize, and prep in one place—fast, modern, and designed to work with ATS.</p>
+        <div class="d-flex gap-2">
+          <a href="/signup" class="btn btn-dark">Get Started</a>
+          <a href="/pricing" class="btn btn-outline-secondary">See Pricing</a>
+        </div>
+      </div>
+      <div class="col-12 col-lg-6">
+        <div class="card shadow-sm">
+          <div class="card-body p-0">
+            <img src="{{ url_for('static', path='images/hero-screenshot.png') }}" alt="Product screenshots" class="w-100" loading="lazy">
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
-</div>
+</section>
+
+<!-- Features Section -->
+<section class="py-4 mb-4">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-12 col-md-6 col-lg-3">
+        <div class="card h-100">
+          <div class="card-body">
+            <div class="feature-icon"><i class="fa-solid fa-file-lines" aria-hidden="true"></i></div>
+            <h3 class="h4 mb-2">Resume Builder</h3>
+            <p class="mb-0">Create clean, modern resumes with structured sections that highlight your impact.</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-md-6 col-lg-3">
+        <div class="card h-100">
+          <div class="card-body">
+            <div class="feature-icon"><i class="fa-solid fa-envelope-open-text" aria-hidden="true"></i></div>
+            <h3 class="h4 mb-2">Cover Letters</h3>
+            <p class="mb-0">Generate tailored letters for each application with company-specific context.</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-md-6 col-lg-3">
+        <div class="card h-100">
+          <div class="card-body">
+            <div class="feature-icon"><i class="fa-solid fa-ranking-star" aria-hidden="true"></i></div>
+            <h3 class="h4 mb-2">ATS Scoring</h3>
+            <p class="mb-0">Check keyword alignment and formatting to improve ATS pass rates.</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-md-6 col-lg-3">
+        <div class="card h-100">
+          <div class="card-body">
+            <div class="feature-icon"><i class="fa-solid fa-comments" aria-hidden="true"></i></div>
+            <h3 class="h4 mb-2">Interview Prep</h3>
+            <p class="mb-0">Practice with targeted questions and guidance to boost confidence.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Closing Write-up -->
+<section class="py-5">
+  <div class="container">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h2 class="h3 mb-3">Increase your chances of landing the job</h2>
+        <p class="mb-0">Most candidates lose momentum juggling tools. Our unified workflow helps you iterate quickly: tailor your resume to the job, generate a focused cover letter, verify ATS readiness, and rehearse interviews—all without switching tabs. With a simple, distraction-free design and helpful AI, you can ship stronger applications in less time.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- AI Resume Builder Section -->
+<section class="py-5">
+  <div class="container">
+    <div class="card">
+      <div class="card-body">
+        <div class="d-flex items-center gap-2 mb-2"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i><h2 class="h3 m-0">AI Resume Builder</h2></div>
+        <p class="mb-3">Our resume builder leverages AI to structure your experience, highlight measurable impact, and ensure ATS-friendly formatting. Paste your background or upload a resume—get clear bullet points and keyword alignment tailored to the role.</p>
+        <a href="/resumes" class="btn btn-dark btn-sm">Build your resume</a>
+      </div>
+    </div>
+  </div>
+  </section>
+
+<!-- AI Cover Letters Section -->
+<section class="py-5">
+  <div class="container">
+    <div class="card">
+      <div class="card-body">
+        <div class="d-flex items-center gap-2 mb-2"><i class="fa-solid fa-pen-nib" aria-hidden="true"></i><h2 class="h3 m-0">AI Cover Letters</h2></div>
+        <p class="mb-3">Generate tailored cover letters that mirror the job description, company tone, and your strengths. The AI crafts concise, targeted letters that pass ATS scans and resonate with recruiters.</p>
+        <a href="/cover-letters" class="btn btn-dark btn-sm">Create a cover letter</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ATS Score Checker Section -->
+<section class="py-5">
+  <div class="container">
+    <div class="card">
+      <div class="card-body">
+        <div class="d-flex items-center gap-2 mb-2"><i class="fa-solid fa-gauge-high" aria-hidden="true"></i><h2 class="h3 m-0">ATS Score Checker</h2></div>
+        <p class="mb-3">Instantly evaluate keyword match, structure, and readability. Get a clear score and actionable suggestions to improve your resumes compatibility with Applicant Tracking Systems.</p>
+        <a href="/ats-score" class="btn btn-dark btn-sm">Check your ATS score</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- AI Interview Prep Section -->
+<section class="py-5">
+  <div class="container">
+    <div class="card">
+      <div class="card-body">
+        <div class="d-flex items-center gap-2 mb-2"><i class="fa-solid fa-user-tie" aria-hidden="true"></i><h2 class="h3 m-0">AI Interview Prep</h2></div>
+        <p class="mb-3">Delegate the prep: our AI creates a focused questionnaire based on your profile and the job descriptionmdelivering up to 100 role-specific questions to practice. Sharpen your answers and boost confidence.</p>
+        <a href="/interview-prep" class="btn btn-dark btn-sm">Start interview prep</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero .card img{ display:block; height:auto; }
+  .h-100{ height:100%; }
+</style>
+
 {% endblock %}
+
+{% block scripts %}{% endblock %}
+
+{% block after_content %}{% endblock %}

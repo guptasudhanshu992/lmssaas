@@ -91,7 +91,23 @@ async def ats_scores_list_page(request: Request):
 async def interview_prep_page(request: Request):
     return templates.TemplateResponse("interview_prep.html", {"request": request})
 
+@app.get("/healthz")
+async def healthz():
+    return {"status": "ok"}
+
 
 @app.on_event("startup")
 async def on_startup():
     await init_db()
+
+@app.get("/about", response_class=HTMLResponse)
+async def about_page(request: Request):
+    return templates.TemplateResponse("about.html", {"request": request})
+
+@app.get("/blog", response_class=HTMLResponse)
+async def blog_page(request: Request):
+    return templates.TemplateResponse("blog.html", {"request": request})
+
+@app.get("/pricing", response_class=HTMLResponse)
+async def pricing_page(request: Request):
+    return templates.TemplateResponse("pricing.html", {"request": request})

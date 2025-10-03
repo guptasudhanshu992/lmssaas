@@ -10,13 +10,17 @@ const Auth = (() => {
     nav.innerHTML = '';
     if (!isLoggedIn()) {
       nav.innerHTML = `
-        <li class="nav-item"><a class="nav-link" href="/login">Login</a></li>
-        <li class="nav-item"><a class="nav-link" href="/signup">Signup</a></li>
+        <li class="nav-item">
+          <div class="btn-group navbar-btn-group" role="group" aria-label="Auth">
+            <a class="btn btn-secondary btn-sm" href="/login">Login</a>
+            <a class="btn btn-dark btn-sm" href="/signup">Signup</a>
+          </div>
+        </li>
       `;
     } else {
       nav.innerHTML = `
         <li class="nav-item dropdown" id="account-dropdown">
-          <a class="nav-link dropdown-toggle" href="#" role="button" aria-expanded="false">Account</a>
+          <a class="nav-link dropdown-toggle" href="#" role="button" aria-expanded="false">Account <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></a>
           <ul class="dropdown-menu dropdown-menu-end" role="menu" aria-label="Account">
             <li><a class="dropdown-item" href="/dashboard">Dashboard</a></li>
             <li><a class="dropdown-item" href="#" id="nav-profile">Profile</a></li>

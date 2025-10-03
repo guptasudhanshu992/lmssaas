@@ -139,6 +139,12 @@ a.btn{ text-decoration: none; }
 .nav-link.active::after{ transform:scaleX(1); }
 .is-scrolled{ box-shadow:0 2px 12px rgba(0,0,0,.08); border-bottom-color: var(--border-strong); }
 
+/* Navbar auth button group */
+.navbar-btn-group{ display:inline-flex; align-items:center; gap:.25rem; }
+.navbar .btn.btn-sm{ padding:.4rem .6rem; }
+.navbar .btn-secondary{ background:#fff; color:#000; border-color:#000; }
+.navbar .btn-secondary:hover{ background:#f3f4f6; }
+
 /* Breadcrumb */
 .breadcrumb{ display:flex; flex-wrap:wrap; list-style:none; gap:.5rem; padding:0; margin:0 0 1rem; color: var(--muted); }
 .breadcrumb-item{ color: var(--muted); }
@@ -148,11 +154,13 @@ a.btn{ text-decoration: none; }
 .breadcrumb-item.active{ color:#000; }
 
 /* Cards */
-.card{ border:1px solid var(--border); background:#fff; color:#000; border-radius:0; }
+.card{ border:1px solid var(--border); background:#fff; color:#000; border-radius:0; transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease; will-change: transform; }
+.card:hover{ transform: translateY(-2px); box-shadow:0 6px 16px rgba(0,0,0,.10); border-color: var(--border-strong); }
 .card .card-body{ padding:1rem; }
 .card .card-header, .card-header{ padding:.75rem 1rem; border-bottom:1px solid var(--border); background:#fff; }
 .card .card-footer, .card-footer{ padding:.75rem 1rem; border-top:1px solid var(--border); background:#fff; }
 .shadow-sm{ box-shadow:0 1px 3px rgba(0,0,0,.06); }
+.card.shadow-sm:hover{ box-shadow:0 6px 16px rgba(0,0,0,.10); }
 .list-group{ display:flex; flex-direction:column; border:1px solid var(--border); }
 .list-group-item{ padding:.625rem .75rem; border-bottom:1px solid var(--border); text-decoration:none; color:#000; background:#fff; }
 .list-group-item:last-child{ border-bottom:0; }
@@ -178,6 +186,10 @@ a.btn{ text-decoration: none; }
 .dropdown-item{ display:block; padding:.5rem .75rem; color:#000; text-decoration:none; white-space:nowrap; }
 .dropdown-item:hover{ background:#f3f4f6; }
 .dropdown-divider{ height:1px; background:var(--border); margin:.25rem 0; }
+
+/* Resume templates */
+.template-card.active{ border-color:#000; box-shadow:0 0 0 2px #000 inset; }
+.template-card img{ background:#f5f5f5; border:1px solid var(--border); }
 
 /* Forms layout */
 .form-row{ display:grid; gap:1rem; grid-template-columns:1fr; }
@@ -215,6 +227,7 @@ a.btn{ text-decoration: none; }
 
 /* Utilities */
 .w-100{ width:100%; }
+.h-100{ height:100%; }
 .text-center{ text-align:center; }
 .rounded{ border-radius:0 !important; } /* force sharp corners */
 .d-none{ display:none !important; }
@@ -222,3 +235,9 @@ a.btn{ text-decoration: none; }
 /* Accessibility */
 :focus-visible{ outline:2px solid #000; outline-offset:2px; }
 @media (prefers-reduced-motion: reduce){ *{ transition:none !important; animation:none !important; } }
+
+/* Home features grid */
+.features-grid{ display:grid; grid-template-columns: 1fr; gap: 1rem; }
+@media (min-width: 576px){ .features-grid{ grid-template-columns: 1fr 1fr; } }
+@media (min-width: 992px){ .features-grid{ grid-template-columns: repeat(4, 1fr); } }
+.feature-icon{ font-size: 1.75rem; margin-bottom: .5rem; }
